@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img">
+<rect width="1600" height="900" fill="#0b0f15"/>
+<g stroke="#243040" stroke-width="1" opacity=".45"><path d="M0 120H1600M0 812H1600"/></g>
+<text x="88" y="72" font-family="'SF Mono','JetBrains Mono','Menlo',monospace" font-size="20" letter-spacing="3" fill="#93a0b1">UNSLOTH DOCS / DEEPSEEK-V4.1-FLASH-1214</text>
+<text x="88" y="196" font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif" font-size="58" font-weight="700" fill="#eef2f7">V4.1-Flash-1214 vs 1017 — 공식 점수</text>
+<text x="88" y="242" font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif" font-size="24" fill="#93a0b1">1214 막대 · 1017은 오른쪽 캡션</text>
+<text x="560" y="292" font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif" font-size="22" fill="#93a0b1">1214 점수</text>
+<text x="1280" y="292" font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif" font-size="22" fill="#93a0b1">1017</text>
+<text x="88" y="356" font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif" font-size="26" font-weight="600" fill="#eef2f7">Terminal-Bench 4.1</text>
+<rect x="560" y="330" width="520" height="38" rx="6" fill="#1a2330"/>
+<rect x="560" y="330" width="317" height="38" rx="6" fill="#2fd3a8"/>
+<text x="1110" y="359" font-family="'SF Mono','JetBrains Mono','Menlo',monospace" font-size="28" fill="#eef2f7">61.1</text>
+<text x="1280" y="359" font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif" font-size="23" fill="#93a0b1">39.2</text>
+<text x="88" y="468" font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif" font-size="26" font-weight="600" fill="#eef2f7">Terminal-Bench Science 0.1</text>
+<rect x="560" y="442" width="520" height="38" rx="6" fill="#1a2330"/>
+<rect x="560" y="442" width="241" height="38" rx="6" fill="#2fd3a8"/>
+<text x="1110" y="471" font-family="'SF Mono','JetBrains Mono','Menlo',monospace" font-size="28" fill="#eef2f7">46.5</text>
+<text x="1280" y="471" font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif" font-size="23" fill="#93a0b1">11.3</text>
+<text x="88" y="580" font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif" font-size="26" font-weight="600" fill="#eef2f7">OSWorld V2.1</text>
+<rect x="560" y="554" width="520" height="38" rx="6" fill="#1a2330"/>
+<rect x="560" y="554" width="433" height="38" rx="6" fill="#2fd3a8"/>
+<text x="1110" y="583" font-family="'SF Mono','JetBrains Mono','Menlo',monospace" font-size="28" fill="#eef2f7">83.3</text>
+<text x="1280" y="583" font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif" font-size="23" fill="#93a0b1">74.9</text>
+<text x="88" y="692" font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif" font-size="26" font-weight="600" fill="#eef2f7">THU-ResearchMath</text>
+<rect x="560" y="666" width="520" height="38" rx="6" fill="#1a2330"/>
+<rect x="560" y="666" width="341" height="38" rx="6" fill="#2fd3a8"/>
+<text x="1110" y="695" font-family="'SF Mono','JetBrains Mono','Menlo',monospace" font-size="28" fill="#eef2f7">65.7</text>
+<text x="1280" y="695" font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif" font-size="23" fill="#93a0b1">42.7</text>
+<text x="88" y="858" font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif" font-size="21" fill="#93a0b1">DeepSeek 공식 비교 · 코딩 벤치는 Claude Code 하네스</text>
+</svg>

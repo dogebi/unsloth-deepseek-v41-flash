@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img">
+<rect width="1600" height="900" fill="#0b0f15"/>
+<g stroke="#243040" stroke-width="1" opacity=".45"><path d="M0 120H1600M0 812H1600"/></g>
+<text x="88" y="72" font-family="'SF Mono','JetBrains Mono','Menlo',monospace" font-size="20" letter-spacing="3" fill="#93a0b1">UNSLOTH DOCS / DEEPSEEK-V4.1-FLASH-1214</text>
+<text x="88" y="196" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="58" font-weight="700" fill="#eef2f7">UD quant size and wiki1100 top-1 agreement</text>
+<text x="88" y="242" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="24" fill="#93a0b1">1017 GGUF · see the table for KL</text>
+<text x="560" y="292" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="22" fill="#93a0b1">size (GB)</text>
+<text x="1280" y="292" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="22" fill="#93a0b1">top-1 agreement</text>
+<text x="88" y="326" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="600" fill="#eef2f7">UD-IQ1_S</text>
+<rect x="560" y="300" width="520" height="38" rx="6" fill="#1a2330"/>
+<rect x="560" y="300" width="216" height="38" rx="6" fill="#f5c66b"/>
+<text x="1110" y="329" font-family="'SF Mono','JetBrains Mono','Menlo',monospace" font-size="28" fill="#eef2f7">233.0</text>
+<text x="1280" y="329" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="23" fill="#93a0b1">82.8%</text>
+<text x="88" y="408" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="600" fill="#eef2f7">UD-IQ1_M</text>
+<rect x="560" y="382" width="520" height="38" rx="6" fill="#1a2330"/>
+<rect x="560" y="382" width="232" height="38" rx="6" fill="#f5c66b"/>
+<text x="1110" y="411" font-family="'SF Mono','JetBrains Mono','Menlo',monospace" font-size="28" fill="#eef2f7">250.4</text>
+<text x="1280" y="411" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="23" fill="#93a0b1">87.1%</text>
+<text x="88" y="490" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="600" fill="#eef2f7">UD-IQ2_XXS</text>
+<rect x="560" y="464" width="520" height="38" rx="6" fill="#1a2330"/>
+<rect x="560" y="464" width="279" height="38" rx="6" fill="#63b3ff"/>
+<text x="1110" y="493" font-family="'SF Mono','JetBrains Mono','Menlo',monospace" font-size="28" fill="#eef2f7">300.5</text>
+<text x="1280" y="493" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="23" fill="#93a0b1">90.5%</text>
+<text x="88" y="572" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="600" fill="#eef2f7">UD-Q3_K_XL</text>
+<rect x="560" y="546" width="520" height="38" rx="6" fill="#1a2330"/>
+<rect x="560" y="546" width="450" height="38" rx="6" fill="#b9a6ff"/>
+<text x="1110" y="575" font-family="'SF Mono','JetBrains Mono','Menlo',monospace" font-size="28" fill="#eef2f7">485.1</text>
+<text x="1280" y="575" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="23" fill="#93a0b1">96.5%</text>
+<text x="88" y="654" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="600" fill="#eef2f7">UD-Q4_K_XL</text>
+<rect x="560" y="628" width="520" height="38" rx="6" fill="#1a2330"/>
+<rect x="560" y="628" width="464" height="38" rx="6" fill="#2fd3a8"/>
+<text x="1110" y="657" font-family="'SF Mono','JetBrains Mono','Menlo',monospace" font-size="28" fill="#eef2f7">500.7</text>
+<text x="1280" y="657" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="23" fill="#93a0b1">98.2%</text>
+<text x="88" y="736" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="600" fill="#eef2f7">UD-Q8_K_XL</text>
+<rect x="560" y="710" width="520" height="38" rx="6" fill="#1a2330"/>
+<rect x="560" y="710" width="472" height="38" rx="6" fill="#2fd3a8"/>
+<text x="1110" y="739" font-family="'SF Mono','JetBrains Mono','Menlo',monospace" font-size="28" fill="#eef2f7">508.4</text>
+<text x="1280" y="739" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="23" fill="#93a0b1">98.5%</text>
+<text x="88" y="858" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="21" fill="#93a0b1">UD-Q8_K_XL is lossless · six representative versions shown</text>
+</svg>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh" data-theme-default="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek-V4.1-Flash-1214：如何在本地运行 — Unsloth 指南整理</title>
+<meta name="description" content="对 Unsloth Docs《DeepSeek-V4.1-Flash-1214：如何在本地运行》（2026-12-14 最后更新）的四语整理：233GB GGUF 如何在 64GB 内存上运行（Engram 与 MoE 卸载）、硬件要求、llama.cpp 参数、官方与量化基准。">
+<meta name="theme-color" content="#f6f5fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0b14" media="(prefers-color-scheme: dark)">
+<script>(function(){try{var s=localStorage.getItem("theme");if(s==="light"||s==="dark")document.documentElement.dataset.theme=s;}catch(e){}})();</script>
+<link rel="stylesheet" href="../styles.css">
+<link rel="alternate" hreflang="ko" href="https://dogebi.github.io/unsloth-deepseek-v41-flash/">
+<link rel="alternate" hreflang="en" href="https://dogebi.github.io/unsloth-deepseek-v41-flash/en/">
+<link rel="alternate" hreflang="zh" href="https://dogebi.github.io/unsloth-deepseek-v41-flash/zh/">
+<link rel="alternate" hreflang="ja" href="https://dogebi.github.io/unsloth-deepseek-v41-flash/ja/">
+<link rel="alternate" hreflang="x-default" href="https://dogebi.github.io/unsloth-deepseek-v41-flash/">
+</head><body>
+<div class="topbar"><div class="wrap"><span>文档拆解 · 开放权重模型 / 2026.12.15</span><span class="right"><button class="themebtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><span class="moon" aria-hidden="true"></span><span class="sun" aria-hidden="true"></span></button><span class="langs"><a href="../">KO</a><a href="../en/">EN</a><a class="on" href="../zh/">中文</a><a href="../ja/">日本語</a></span></span></div></div>
+<header class="wrap"><div class="hero"><div>
+<p class="kicker">文档拆解 · 开放权重模型</p>
+<h1>233GB<br>跑在 64GB 上<br><em>DeepSeek-V4.1-Flash-1214</em></h1>
+<p class="lede">DeepSeek V4.1 Flash 是面向编程、电脑操作与推理的开放权重 MoE 模型：100 万 token 上下文，552B 主干参数 + 196B Engram 参数。Unsloth 指南说明如何在本地运行，并用量化对照表给出精度损失。</p>
+</div><dl class="hero-meta">
+<dt>原文</dt><dd>Unsloth Docs<br>「DeepSeek-V4.1-Flash-1214：如何在本地运行」</dd>
+<dt>最后更新</dt><dd>2026-12-14</dd>
+<dt>对象</dt><dd>DeepSeek-V4.1-Flash-1214 · GGUF · Engram · llama.cpp · Unsloth Dynamic</dd>
+</dl></div></header>
+<div class="wrap"><div class="shell"><aside class="toc">
+<div class="toc-title">目录</div>
+<a href="#s1">一句话总结</a>
+<a href="#s2">12 月 14 日更新</a>
+<a href="#s3">硬件要求</a>
+<a href="#s4">本地运行</a>
+<a href="#s5">Engram 表</a>
+<a href="#s6">推荐设置</a>
+<a href="#s7">官方基准</a>
+<a href="#s8">量化与 KLD</a>
+<a href="#s9">评测方法</a>
+<a href="#s10">来源</a>
+</aside><main>
+<section id="s1"><h2><span class="num">01</span>一句话总结</h2>
+<p>233GB 的 GGUF 能在 64GB 内存上跑，原因有两点：110GB 的 Engram 表从磁盘流式读取，115GB 的 MoE 用 LRU 缓存只常驻一小部分。Flash-1214 把 Terminal-Bench 4.1 从 39.2 提到 61.1，OSWorld V2.1 从 74.9 提到 83.3。</p>
+<div class="kpis">
+<div class="kpi"><span class="v">61.1</span><span class="k">Terminal-Bench 4.1（1017：39.2）</span></div>
+<div class="kpi"><span class="v">83.3</span><span class="k">OSWorld V2.1（1017：74.9）</span></div>
+<div class="kpi"><span class="v">1M</span><span class="k">上下文 token</span></div>
+<div class="kpi"><span class="v">552B + 196B</span><span class="k">主干 + Engram 参数</span></div>
+</div>
+<p class="small">所有数字均为 Unsloth 指南引用的 DeepSeek 官方值。</p>
+</section>
+<section id="s2"><h2><span class="num">02</span>12 月 14 日更新</h2>
+<p>DeepSeek 称 Flash-1214 在编程、电脑使用与数学推理上优于 1017：Terminal-Bench 4.1 39.2→61.1，OSWorld V2.1 74.9→83.3，THU-ResearchMath 42.7→65.7，Terminal-Bench Science 0.1 11.3→46.5，SWE-sweep 4.9→13.1。</p>
+<p>并行工具调用让 1214 一次请求多个独立操作，例如编程代理一次往返读多个文件。DeepSeek 称多步任务等待时间更短，输出 token 数与 1017 大致相同。</p>
+</section>
+<section id="s3"><h2><span class="num">03</span>硬件要求</h2>
+<p>RAM + VRAM（或统一内存）：1-bit 64–80GB，2-bit 80–96GB，3-bit 128GB，4-bit 128–256GB，8-bit 128–256GB。2-bit 中 UD-IQ2_XXS 建议 80GB，UD-Q2_K_XL 建议 86GB。1-bit UD-IQ1_S 把 Engram 放在 SSD 上时约需 128GB RAM+VRAM。</p>
+<div class="tablewrap"><table><thead><tr><th>位宽</th><th>RAM+VRAM / 统一内存</th></tr></thead><tbody><tr><td>1-bit</td><td>64–80 GB（UD-IQ1_S：约 128 GB）</td></tr><tr><td>2-bit</td><td>80–96 GB</td></tr><tr><td>3-bit</td><td>128 GB</td></tr><tr><td>4-bit</td><td>128–256 GB</td></tr><tr><td>8-bit</td><td>128–256 GB</td></tr></tbody></table></div>
+<p>UD-IQ1_S GGUF 共 233GB、5 个分片：前 4 个分片 122.4GB 权重，第 5 个是 110.6GB Engram 表，全部放在高速 SSD，并给上下文、缓存行和运行缓冲区留出内存。内存不足时 Unsloth 会自动卸载 MoE 与 Engram。</p>
+</section>
+<section id="s4"><h2><span class="num">04</span>本地运行</h2>
+<p>构建支持 DeepSeek-V4.1 的 llama.cpp：Ubuntu 用 CUDA，纯 CPU 用 -DGGML_CUDA=OFF，macOS 默认启用 Metal。把 UD-IQ1_S 文件夹（233GB）下到 SSD，5 个分片放在同一文件夹，--model 指向 00001-of-00005.gguf。</p>
+<p>Engram 在 SSD 上时保持 --load-mode mmap 与 --lazy-mode on，按需读取行。纯 CPU 系统加 --no-repack 避免分配第二份权重。Unsloth Desktop（macOS·Windows·Linux）可搜索下载 GGUF、调整 CPU/GPU 卸载与推理设置。</p>
+<p>DSpark 是投机解码：先提出多个 token 再由主模型验证。它与 Engram n-gram 表相互独立——Engram 是学得的记忆，DSpark 加速解码。需要支持的运行时与同一检查点的草稿模型（1017 上提升 1.3–1.5 倍），1017 草稿模型额外占 8GB（Q8_0）或 8.5GB（BF16）。</p>
+</section>
+<section id="s5"><h2><span class="num">05</span>Engram 表</h2>
+<p>UD-IQ1_S 自带 IQ4_NL Engram 表。想要更高精度可只替换该表——Q6_K 将 110.6GB 增至 161.3GB。DeepSeek 原始存为 MXFP8，BF16 是把 MXFP8 转成 BF16，因为 llama.cpp 主线无法直接加载 MXFP8（Unsloth 分支与 Desktop 可以）。</p>
+<div class="tablewrap"><table><thead><tr><th>表</th><th>大小</th><th>相对 BF16 的 RMSE</th><th>使用</th></tr></thead><tbody><tr><td>BF16</td><td>393.2 GB</td><td>0（无损）</td><td>BF16 默认</td></tr><tr><td>MXFP8</td><td>202.8 GB</td><td>0（无损）</td><td>UD-Q8_K_XL 默认 · 主线不支持</td></tr><tr><td>Q8_0</td><td>208.9 GB</td><td>0.0055</td><td>UD-Q3_K_XL、UD-Q4_K_XL、Q8_0 默认</td></tr><tr><td>Q6_K</td><td>161.3 GB</td><td>0.0172</td><td>UD-IQ3_XXS、UD-IQ3_S 默认</td></tr><tr><td>Q5_K</td><td>135.2 GB</td><td>0.0356</td><td>UD-IQ2_XXS、UD-Q2_K_XL 默认</td></tr><tr><td>IQ4_NL</td><td>110.6 GB</td><td>0.0762</td><td>UD-IQ1_S、UD-IQ1_M 默认</td></tr></tbody></table></div>
+<figure><img src="../assets/svg/zh/ref03.svg" alt="Engram 表" width="1600" height="900"><figcaption><b>ref03</b></figcaption></figure>
+<p>llama.cpp b12233 及以上可用 --ple 直接加载表。Unsloth 中：模型选择器 → 齿轮 → 高级设置 → Memory &gt; Engram Table；命令行用 --engram。不支持 --ple 的旧版需手动替换 5 of 5 编号的表。</p>
+</section>
+<section id="s6"><h2><span class="num">06</span>推荐设置</h2>
+<p>DeepSeek 建议 temperature 1.0、top-p 1.0、禁用 top-k 与 min-p，最大上下文 1,048,576 token。默认开启思考，reasoning_effort=75（high），可填 1–100 的整数，不是 token 限制；模板也接受 low=50、medium=62、high=75、max=100。</p>
+<div class="tablewrap"><table><thead><tr><th>参数</th><th>值</th></tr></thead><tbody><tr><td>temperature</td><td>1.0</td></tr><tr><td>top_p</td><td>1.0</td></tr><tr><td>top_k · min_p</td><td>禁用</td></tr><tr><td>最大上下文</td><td>1,048,576 token</td></tr><tr><td>reasoning_effort</td><td>默认 75 · low 50 / medium 62 / high 75 / max 100</td></tr></tbody></table></div>
+</section>
+<section id="s7"><h2><span class="num">07</span>官方基准</h2>
+<p>在 DeepSeek 官方对比中，Flash-1214 的 Terminal-Bench 4.1 为 61.1，仅比 GPT 6.2 Sol 低 0.4 分。这些分数针对原模型，本地 GGUF 结果可能不同。OSWorld V2.1 带星号分数使用官方 82 题离线子集，Minimax、Kimi 分数来自各自模型报告。</p>
+<div class="tablewrap"><table><thead><tr><th>基准</th><th>V4.1-Flash-1214</th><th>V4.1-Flash-1017</th></tr></thead><tbody><tr><td>Terminal-Bench 4.1</td><td>61.1</td><td>39.2</td></tr><tr><td>Terminal-Bench Science 0.1</td><td>46.5</td><td>11.3</td></tr><tr><td>SWE-sweep</td><td>13.1</td><td>4.9</td></tr><tr><td>OSWorld V2.1</td><td>83.3</td><td>74.9</td></tr><tr><td>THU-ResearchMath</td><td>65.7</td><td>42.7</td></tr></tbody></table></div>
+<figure><img src="../assets/svg/zh/ref01.svg" alt="官方基准" width="1600" height="900"><figcaption><b>ref01</b></figcaption></figure>
+<p>文档也给出 1017 对比早期 V4.1-Flash：HLE（不用工具）42.6 对 36.8，Terminal-Bench 4.0 42.3 对 31.2，DeepSWE v1.1 77.0 对 74.2，Automation-Bench 60.5 对 54.8，Apex Bench v1.1 72.1 对 64.6，BabyVision 92.5 对 89.6。得分取决于评测设置、推理强度与上下文预算。</p>
+</section>
+<section id="s8"><h2><span class="num">08</span>量化与 KLD</h2>
+<p>文档给出 1017 GGUF 在 wiki1100 与 long17k 上对比 DeepSeek 官方基准的表。KL 越低下一个 token 概率越接近，top-1 越高预测越一致。UD-Q4_K_XL 为 500.7GB、wiki1100 top-1 98.2%；UD-Q8_K_XL 为 508.4GB、98.5%。</p>
+<div class="tablewrap"><table><thead><tr><th>UD-IQ1_S 至 Q8_K_XL（1017）</th><th>大小</th><th>wiki1100 KL / top-1</th><th>long17k KL / top-1</th></tr></thead><tbody><tr><td>UD-IQ1_S</td><td>233.0 GB</td><td>0.457 / 82.8%</td><td>0.364 / 85.1%</td></tr><tr><td>UD-IQ1_M</td><td>250.4 GB</td><td>0.314 / 87.1%</td><td>0.241 / 88.2%</td></tr><tr><td>UD-IQ2_XXS</td><td>300.5 GB</td><td>0.203 / 90.5%</td><td>0.142 / 91.2%</td></tr><tr><td>UD-Q2_K_XL</td><td>334.8 GB</td><td>0.138 / 91.5%</td><td>0.0879 / 93.3%</td></tr><tr><td>UD-IQ3_XXS</td><td>394.7 GB</td><td>0.0625 / 94.6%</td><td>0.043 / 95.1%</td></tr><tr><td>UD-IQ3_S</td><td>423.6 GB</td><td>0.0316 / 96.0%</td><td>0.0195 / 96.8%</td></tr><tr><td>UD-Q3_K_XL</td><td>485.1 GB</td><td>0.0204 / 96.5%</td><td>0.0114 / 97.4%</td></tr><tr><td>UD-Q4_K_XL</td><td>500.7 GB</td><td>9.00e-03 / 98.2%</td><td>4.46e-03 / 98.5%</td></tr><tr><td>UD-Q8_K_XL</td><td>508.4 GB</td><td>4.76e-03 / 98.5%</td><td>2.81e-03 / 98.7%</td></tr></tbody></table></div>
+<figure><img src="../assets/svg/zh/ref02.svg" alt="量化与 KLD" width="1600" height="900"><figcaption><b>ref02</b></figcaption></figure>
+<p>Unsloth 表示无法复现 GSQ-RCO 的恢复率数据。AIME25 上 IQ1_M 宣称 98.7%，实测 97.24%[96.23, 98.21]（p=0.0013）；IQ2_XXS 宣称 99.80%，实测 98.38%（p=0.0001）。对三种宣称 100% 的量化版本各 30 题×16 样本测试，并非所有位宽都能达到 100%。</p>
+<p>KLD 是量化的首要指标——同一段文本下，量化模型的下一个 token 预测与参考模型偏离多少。KLD 为 0 表示输出与原始一致。Unsloth 称在多个留出集上 UDv3.1 都优于 GSQ-RCO。文档另有小节讨论量化会拉长推理长度。</p>
+<p>UD-Q4_K_XL 保留无损 MXFP4 专家权重，仅把非专家权重存为 Q8_0。配合无损 Engram 表时平均 KLD 0.0047，在 40 个 4,096 token 文本块上与 UD-Q8_K_XL 的 top-1 一致率 97.8%，困惑度差不到 0.04%。选择建议：IQ1_S 比 Q8 省约 54% 磁盘；IQ1_M 多占 17.4GB，wiki1100 top-1 提高 4.3 个百分点。</p>
+</section>
+<section id="s9"><h2><span class="num">09</span>评测方法</h2>
+<p>代理类基准使用 512K 上下文，通用基准使用 128K。测试量从 13 亿 token 增至 351 亿 token（27 倍）；AIME 2025 每种量化跑 64 次，Terminal-Bench、DeepSWE 各 3 次。KLD 在 12 个任务领域约 418K token 上与无损 BF16 GGUF 对比。</p>
+<p>文档称开源 1214 无损重建全部 1,043 个张量：MoE 专家 MXFP4 543.6B、Engram 196.6B、FP8 稠密 6.8B、BF16 1.4B、路由等 F32 39.4M，均无不匹配。UD-Q4_K_XL 也保留同样的无损 MXFP4 专家权重。</p>
+</section>
+<section id="s10"><h2><span class="num">10</span>来源</h2>
+<p>原文为 Unsloth Docs（2026-12-14 最后更新）《DeepSeek-V4.1-Flash-1214：如何在本地运行》。本页是对其数字与结构的摘要，所有数字与主张归原文及 DeepSeek 发布所有。Unsloth 公布的基准与说法尚未经第三方验证。</p>
+<p><a href="https://unsloth.ai/docs/zh/mo-xing/deepseek-v4.1-flash" target="_blank" rel="noopener">原文（中文）</a></p>
+<p><a href="https://unsloth.ai/docs/models/deepseek-v4.1-flash" target="_blank" rel="noopener">原文（英文）</a></p>
+<p><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214" target="_blank" rel="noopener">Hugging Face 模型</a></p>
+<p class="small">原文档的表格与图表仅部分在本页重列，完整内容请查看原文。</p>
+</section>
+<p class="small" style="padding-bottom:40px">原文与数字的权利归 Unsloth Docs 与 DeepSeek 所有。本页为摘要引用并附原文链接。</p>
+</main></div></div>
+<footer><div class="wrap">
+<div>原文：Unsloth Docs — DeepSeek-V4.1-Flash-1214：如何在本地运行（2026-12-14）<br>정리 dogebi</div><div>整理：dogebi · 四语（ko/en/zh/ja）摘要<br>2026.12.15</div>
+</div></footer>
+<script>window.LANG="zh";</script>
+<script src="../theme.js" defer></script>
+<script>
+document.documentElement.style.scrollBehavior="auto";
+const links=[...document.querySelectorAll("aside.toc a")];
+const secs=links.map(a=>document.querySelector(a.getAttribute("href"))).filter(Boolean);
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-15% 0px -70% 0px"});
+secs.forEach(s=>obs.observe(s));
+</script></body></html>

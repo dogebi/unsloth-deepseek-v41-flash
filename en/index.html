@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-theme-default="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek-V4.1-Flash-1214: how to run it locally — Unsloth guide digest</title>
+<meta name="description" content="A four-language digest of Unsloth Docs&#x27; DeepSeek-V4.1-Flash-1214 guide (updated 2026-12-14): running a 233GB GGUF on 64GB of memory with Engram and MoE offload, hardware requirements, llama.cpp flags, official and quantization benchmarks.">
+<meta name="theme-color" content="#f6f5fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0b14" media="(prefers-color-scheme: dark)">
+<script>(function(){try{var s=localStorage.getItem("theme");if(s==="light"||s==="dark")document.documentElement.dataset.theme=s;}catch(e){}})();</script>
+<link rel="stylesheet" href="../styles.css">
+<link rel="alternate" hreflang="ko" href="https://dogebi.github.io/unsloth-deepseek-v41-flash/">
+<link rel="alternate" hreflang="en" href="https://dogebi.github.io/unsloth-deepseek-v41-flash/en/">
+<link rel="alternate" hreflang="zh" href="https://dogebi.github.io/unsloth-deepseek-v41-flash/zh/">
+<link rel="alternate" hreflang="ja" href="https://dogebi.github.io/unsloth-deepseek-v41-flash/ja/">
+<link rel="alternate" hreflang="x-default" href="https://dogebi.github.io/unsloth-deepseek-v41-flash/">
+</head><body>
+<div class="topbar"><div class="wrap"><span>DOCS DIGEST · OPEN-WEIGHT MODELS / 2026.12.15</span><span class="right"><button class="themebtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><span class="moon" aria-hidden="true"></span><span class="sun" aria-hidden="true"></span></button><span class="langs"><a href="../">KO</a><a class="on" href="../en/">EN</a><a href="../zh/">中文</a><a href="../ja/">日本語</a></span></span></div></div>
+<header class="wrap"><div class="hero"><div>
+<p class="kicker">DOCS DIGEST · OPEN-WEIGHT MODELS</p>
+<h1>Running 233GB<br>on 64GB<br><em>DeepSeek-V4.1-Flash-1214</em></h1>
+<p class="lede">DeepSeek V4.1 Flash is an open-weight MoE model for coding, computer use and reasoning: a 1M-token context, a 552B backbone and 196B Engram parameters. The Unsloth guide shows how to run it locally and measures how much its quantizations actually lose.</p>
+</div><dl class="hero-meta">
+<dt>Source</dt><dd>Unsloth Docs<br>「DeepSeek-V4.1-Flash-1214：如何在本地运行」</dd>
+<dt>Last updated</dt><dd>2026-12-14</dd>
+<dt>Subject</dt><dd>DeepSeek-V4.1-Flash-1214 · GGUF · Engram · llama.cpp · Unsloth Dynamic</dd>
+</dl></div></header>
+<div class="wrap"><div class="shell"><aside class="toc">
+<div class="toc-title">Contents</div>
+<a href="#s1">At a glance</a>
+<a href="#s2">14 December update</a>
+<a href="#s3">Hardware requirements</a>
+<a href="#s4">Running locally</a>
+<a href="#s5">Engram tables</a>
+<a href="#s6">Recommended settings</a>
+<a href="#s7">Official benchmarks</a>
+<a href="#s8">Quantization and KLD</a>
+<a href="#s9">Methodology</a>
+<a href="#s10">Source</a>
+</aside><main>
+<section id="s1"><h2><span class="num">01</span>At a glance</h2>
+<p>A 233GB GGUF runs on 64GB of memory for two reasons: the 110GB Engram table streams from disk and the 115GB MoE keeps only a small cache resident via LRU. Flash-1214 lifts Terminal-Bench 4.1 from 39.2 to 61.1 and OSWorld V2.1 from 74.9 to 83.3.</p>
+<div class="kpis">
+<div class="kpi"><span class="v">61.1</span><span class="k">Terminal-Bench 4.1 (1017: 39.2)</span></div>
+<div class="kpi"><span class="v">83.3</span><span class="k">OSWorld V2.1 (1017: 74.9)</span></div>
+<div class="kpi"><span class="v">1M</span><span class="k">context tokens</span></div>
+<div class="kpi"><span class="v">552B + 196B</span><span class="k">backbone + Engram parameters</span></div>
+</div>
+<p class="small">All figures are DeepSeek&#x27;s official numbers as quoted by the Unsloth guide.</p>
+</section>
+<section id="s2"><h2><span class="num">02</span>14 December update</h2>
+<p>DeepSeek reports Flash-1214 improves over 1017 in coding, computer use and mathematical reasoning: Terminal-Bench 4.1 39.2→61.1, OSWorld V2.1 74.9→83.3, THU-ResearchMath 42.7→65.7, Terminal-Bench Science 0.1 11.3→46.5, SWE-sweep 4.9→13.1.</p>
+<p>Parallel tool calls let 1214 request several independent operations at once — a coding agent reading several files in one round-trip, for example. DeepSeek reports shorter waits on multi-step tasks with output token counts roughly equal to 1017.</p>
+</section>
+<section id="s3"><h2><span class="num">03</span>Hardware requirements</h2>
+<p>RAM + VRAM (or unified memory): 1-bit 64–80GB, 2-bit 80–96GB, 3-bit 128GB, 4-bit 128–256GB, 8-bit 128–256GB. For 2-bit, 80GB covers UD-IQ2_XXS and 86GB covers UD-Q2_K_XL. The 1-bit UD-IQ1_S needs about 128GB RAM + VRAM with Engram on SSD.</p>
+<div class="tablewrap"><table><thead><tr><th>Bits</th><th>RAM + VRAM / unified memory</th></tr></thead><tbody><tr><td>1-bit</td><td>64–80 GB (UD-IQ1_S: about 128 GB)</td></tr><tr><td>2-bit</td><td>80–96 GB</td></tr><tr><td>3-bit</td><td>128 GB</td></tr><tr><td>4-bit</td><td>128–256 GB</td></tr><tr><td>8-bit</td><td>128–256 GB</td></tr></tbody></table></div>
+<p>UD-IQ1_S is 233GB across five shards: the first four hold 122.4GB of weights, the fifth a 110.6GB Engram table. Keep all five on fast SSD and leave memory for context, cache lines and runtime buffers. Unsloth offloads MoE and Engram automatically even when memory is short.</p>
+</section>
+<section id="s4"><h2><span class="num">04</span>Running locally</h2>
+<p>Build llama.cpp with DeepSeek-V4.1 support: CUDA on Ubuntu, -DGGML_CUDA=OFF for CPU-only, Metal on by default on macOS. Download the UD-IQ1_S folder (233GB) to SSD, keep the five shards together and point --model at the file ending 00001-of-00005.gguf.</p>
+<p>With Engram on SSD keep --load-mode mmap and --lazy-mode on so only needed rows are read. CPU-only systems add --no-repack to avoid a second copy of the weights. Unsloth Desktop (macOS, Windows, Linux) also searches and downloads GGUFs, sets CPU/GPU offload and edits inference settings.</p>
+<p>DSpark is speculative decoding: draft tokens, verified by the main model. It is separate from the Engram n-gram tables — Engram is learned memory, DSpark speeds decoding. It needs a supporting runtime and a draft model for the same checkpoint (1.3–1.5× on 1017); the 1017 draft model costs 8GB (Q8_0) or 8.5GB (BF16) more.</p>
+</section>
+<section id="s5"><h2><span class="num">05</span>Engram tables</h2>
+<p>UD-IQ1_S ships an IQ4_NL Engram table. You can swap just that table for higher precision — Q6_K grows it from 110.6GB to 161.3GB. DeepSeek stores the table as MXFP8; BF16 converts it to BF16 because mainline llama.cpp cannot load MXFP8 (Unsloth&#x27;s fork and Desktop can).</p>
+<div class="tablewrap"><table><thead><tr><th>Table</th><th>Size</th><th>RMSE vs BF16</th><th>Used by</th></tr></thead><tbody><tr><td>BF16</td><td>393.2 GB</td><td>0 (lossless)</td><td>BF16 default</td></tr><tr><td>MXFP8</td><td>202.8 GB</td><td>0 (lossless)</td><td>UD-Q8_K_XL default · not mainline</td></tr><tr><td>Q8_0</td><td>208.9 GB</td><td>0.0055</td><td>UD-Q3_K_XL, UD-Q4_K_XL, Q8_0 default</td></tr><tr><td>Q6_K</td><td>161.3 GB</td><td>0.0172</td><td>UD-IQ3_XXS, UD-IQ3_S default</td></tr><tr><td>Q5_K</td><td>135.2 GB</td><td>0.0356</td><td>UD-IQ2_XXS, UD-Q2_K_XL default</td></tr><tr><td>IQ4_NL</td><td>110.6 GB</td><td>0.0762</td><td>UD-IQ1_S, UD-IQ1_M default</td></tr></tbody></table></div>
+<figure><img src="../assets/svg/en/ref03.svg" alt="Engram tables" width="1600" height="900"><figcaption><b>ref03</b></figcaption></figure>
+<p>llama.cpp b12233+ loads a table directly with --ple. In Unsloth: model picker → gear → advanced settings → Memory &gt; Engram Table; CLI uses --engram. Older builds without --ple need a manual swap with a replacement table named 5 of 5.</p>
+</section>
+<section id="s6"><h2><span class="num">06</span>Recommended settings</h2>
+<p>DeepSeek recommends temperature 1.0, top-p 1.0, top-k and min-p disabled, and a maximum context of 1,048,576 tokens. Thinking is on by default with reasoning_effort=75 (&#x27;high&#x27;). It accepts integers 1–100 and is not a token limit; the template also takes low=50, medium=62, high=75 and max=100.</p>
+<div class="tablewrap"><table><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody><tr><td>temperature</td><td>1.0</td></tr><tr><td>top_p</td><td>1.0</td></tr><tr><td>top_k · min_p</td><td>disabled</td></tr><tr><td>max context</td><td>1,048,576 tokens</td></tr><tr><td>reasoning_effort</td><td>default 75 · low 50 / medium 62 / high 75 / max 100</td></tr></tbody></table></div>
+</section>
+<section id="s7"><h2><span class="num">07</span>Official benchmarks</h2>
+<p>In DeepSeek&#x27;s official comparison Flash-1214 scores 61.1 on Terminal-Bench 4.1, 0.4 behind GPT 6.2 Sol. All scores are for the original model; local GGUF results may differ. The starred OSWorld V2.1 score uses the official 82-task offline subset, and Minimax and Kimi numbers come from those models&#x27; own reports.</p>
+<div class="tablewrap"><table><thead><tr><th>Benchmark</th><th>V4.1-Flash-1214</th><th>V4.1-Flash-1017</th></tr></thead><tbody><tr><td>Terminal-Bench 4.1</td><td>61.1</td><td>39.2</td></tr><tr><td>Terminal-Bench Science 0.1</td><td>46.5</td><td>11.3</td></tr><tr><td>SWE-sweep</td><td>13.1</td><td>4.9</td></tr><tr><td>OSWorld V2.1</td><td>83.3</td><td>74.9</td></tr><tr><td>THU-ResearchMath</td><td>65.7</td><td>42.7</td></tr></tbody></table></div>
+<figure><img src="../assets/svg/en/ref01.svg" alt="Official benchmarks" width="1600" height="900"><figcaption><b>ref01</b></figcaption></figure>
+<p>The document also compares 1017 with the earlier V4.1-Flash: HLE (no tools) 42.6 vs 36.8, Terminal-Bench 4.0 42.3 vs 31.2, DeepSWE v1.1 77.0 vs 74.2, Automation-Bench 60.5 vs 54.8, Apex Bench v1.1 72.1 vs 64.6, BabyVision 92.5 vs 89.6. Scores depend on evaluation settings, reasoning effort and context budget.</p>
+</section>
+<section id="s8"><h2><span class="num">08</span>Quantization and KLD</h2>
+<p>A table compares 1017 GGUF versions against DeepSeek&#x27;s official numbers on wiki1100 and long17k. Lower KL means next-token probabilities closer to the reference; higher top-1 means more agreement. UD-Q4_K_XL is 500.7GB at 98.2% wiki1100 top-1; UD-Q8_K_XL is 508.4GB at 98.5%.</p>
+<div class="tablewrap"><table><thead><tr><th>UD-IQ1_S to Q8_K_XL (1017)</th><th>Size</th><th>wiki1100 KL / top-1</th><th>long17k KL / top-1</th></tr></thead><tbody><tr><td>UD-IQ1_S</td><td>233.0 GB</td><td>0.457 / 82.8%</td><td>0.364 / 85.1%</td></tr><tr><td>UD-IQ1_M</td><td>250.4 GB</td><td>0.314 / 87.1%</td><td>0.241 / 88.2%</td></tr><tr><td>UD-IQ2_XXS</td><td>300.5 GB</td><td>0.203 / 90.5%</td><td>0.142 / 91.2%</td></tr><tr><td>UD-Q2_K_XL</td><td>334.8 GB</td><td>0.138 / 91.5%</td><td>0.0879 / 93.3%</td></tr><tr><td>UD-IQ3_XXS</td><td>394.7 GB</td><td>0.0625 / 94.6%</td><td>0.043 / 95.1%</td></tr><tr><td>UD-IQ3_S</td><td>423.6 GB</td><td>0.0316 / 96.0%</td><td>0.0195 / 96.8%</td></tr><tr><td>UD-Q3_K_XL</td><td>485.1 GB</td><td>0.0204 / 96.5%</td><td>0.0114 / 97.4%</td></tr><tr><td>UD-Q4_K_XL</td><td>500.7 GB</td><td>9.00e-03 / 98.2%</td><td>4.46e-03 / 98.5%</td></tr><tr><td>UD-Q8_K_XL</td><td>508.4 GB</td><td>4.76e-03 / 98.5%</td><td>2.81e-03 / 98.7%</td></tr></tbody></table></div>
+<figure><img src="../assets/svg/en/ref02.svg" alt="Quantization and KLD" width="1600" height="900"><figcaption><b>ref02</b></figcaption></figure>
+<p>Unsloth says it could not reproduce GSQ-RCO&#x27;s recovery claims. On AIME25, IQ1_M claims 98.7% while they measured 97.24% [96.23, 98.21] (p=0.0013); IQ2_XXS claims 99.80% while they measured 98.38% (p=0.0001). Testing three 100%-claim variants with 16 samples on each of 30 questions, not every bit width reached 100%.</p>
+<p>KLD is the primary quantization metric: how far the quantized model&#x27;s next-token prediction drifts from the reference for the same text. At KLD 0 the output equals the original. Unsloth reports UDv3.1 beating GSQ-RCO across held-out sets. A separate section covers quantization lengthening reasoning.</p>
+<p>UD-Q4_K_XL keeps lossless MXFP4 expert weights and stores only non-expert weights as Q8_0. With a lossless Engram table its mean KLD is 0.0047, 97.8% top-1 agreement with UD-Q8_K_XL over 40 blocks of 4,096 tokens, and perplexity within 0.04%. Picking guide: IQ1_S saves about 54% disk versus Q8; IQ1_M costs 17.4GB more and raises wiki1100 top-1 by 4.3 points.</p>
+</section>
+<section id="s9"><h2><span class="num">09</span>Methodology</h2>
+<p>Agent benchmarks used a 512K context and general benchmarks 128K. Test volume rose 27× from 1.3B to 35.1B tokens; AIME 2025 ran 64 times, Terminal-Bench and DeepSWE three times. KLD was measured on about 418K tokens across 12 task domains against a lossless BF16 GGUF.</p>
+<p>The document says the open-weight 1214 reproduces all 1,043 tensors losslessly: MoE experts MXFP4 543.6B, Engram 196.6B, FP8 dense 6.8B, BF16 1.4B, router and other F32 39.4M, with zero mismatches. UD-Q4_K_XL keeps the same lossless MXFP4 expert weights.</p>
+</section>
+<section id="s10"><h2><span class="num">10</span>Source</h2>
+<p>The original is Unsloth Docs (last updated 2026-12-14), &#x27;DeepSeek-V4.1-Flash-1214：如何在本地运行&#x27;. This page is a summary and restructuring of its figures; all numbers and claims belong to the original and to DeepSeek&#x27;s release. Unsloth&#x27;s published benchmarks and claims have not been independently verified.</p>
+<p><a href="https://unsloth.ai/docs/zh/mo-xing/deepseek-v4.1-flash" target="_blank" rel="noopener">Original (Chinese)</a></p>
+<p><a href="https://unsloth.ai/docs/models/deepseek-v4.1-flash" target="_blank" rel="noopener">Original (English)</a></p>
+<p><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214" target="_blank" rel="noopener">Hugging Face model</a></p>
+<p class="small">Only part of the original tables and charts are reconstructed here; see the original for the full set.</p>
+</section>
+<p class="small" style="padding-bottom:40px">Rights in the original text and figures belong to Unsloth Docs and DeepSeek. This page is a summary and quotes with links to the original.</p>
+</main></div></div>
+<footer><div class="wrap">
+<div>Source: Unsloth Docs — DeepSeek-V4.1-Flash-1214: 如何在本地运行 (2026-12-14)<br>정리 dogebi</div><div>Digest: dogebi · four languages (ko/en/zh/ja)<br>2026.12.15</div>
+</div></footer>
+<script>window.LANG="en";</script>
+<script src="../theme.js" defer></script>
+<script>
+document.documentElement.style.scrollBehavior="auto";
+const links=[...document.querySelectorAll("aside.toc a")];
+const secs=links.map(a=>document.querySelector(a.getAttribute("href"))).filter(Boolean);
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-15% 0px -70% 0px"});
+secs.forEach(s=>obs.observe(s));
+</script></body></html>

@@ -1,0 +1,53 @@
+{
+  "tag": "UNSLOTH DOCS / DEEPSEEK-V4.1-FLASH-1214",
+  "charts": [
+    {
+      "id": "ref01",
+      "type": "rows",
+      "title": { "ko": "V4.1-Flash-1214 vs 1017 — 공식 점수", "en": "V4.1-Flash-1214 vs 1017 — official scores", "zh": "V4.1-Flash-1214 对比 1017 — 官方分数", "ja": "V4.1-Flash-1214 対 1017 — 公式スコア" },
+      "sub": { "ko": "1214 막대 · 1017은 오른쪽 캡션", "en": "bar = 1214 · 1017 in the right caption", "zh": "条形为 1214 · 1017 在右侧说明", "ja": "バーは 1214 · 1017 は右のキャプション" },
+      "columns": { "value": { "ko": "1214 점수", "en": "1214 score", "zh": "1214 分数", "ja": "1214 スコア" }, "cap": { "ko": "1017", "en": "1017", "zh": "1017", "ja": "1017" } },
+      "rows": [
+        { "label": "Terminal-Bench 4.1", "value": 61.1, "display": "61.1", "cap": "39.2", "color": "teal" },
+        { "label": "Terminal-Bench Science 0.1", "value": 46.5, "display": "46.5", "cap": "11.3", "color": "teal" },
+        { "label": "OSWorld V2.1", "value": 83.3, "display": "83.3", "cap": "74.9", "color": "teal" },
+        { "label": "THU-ResearchMath", "value": 65.7, "display": "65.7", "cap": "42.7", "color": "teal" }
+      ],
+      "scale": 100, "y0": 330, "step": 112,
+      "foot": { "ko": "DeepSeek 공식 비교 · 코딩 벤치는 Claude Code 하네스", "en": "DeepSeek official comparison · coding tests in Claude Code harness", "zh": "DeepSeek 官方对比 · 编程测试在 Claude Code 框架中", "ja": "DeepSeek 公式比較 · コーディングは Claude Code ハーネス" }
+    },
+    {
+      "id": "ref02",
+      "type": "rows",
+      "title": { "ko": "UD 양자화 크기와 wiki1100 top-1 일치율", "en": "UD quant size and wiki1100 top-1 agreement", "zh": "UD 量化体积与 wiki1100 top-1 一致率", "ja": "UD 量子化サイズと wiki1100 top-1 一致率" },
+      "sub": { "ko": "1017 GGUF · KL은 문서 표 참조", "en": "1017 GGUF · see the table for KL", "zh": "1017 GGUF · KL 见表格", "ja": "1017 GGUF · KL は表を参照" },
+      "columns": { "value": { "ko": "크기 (GB)", "en": "size (GB)", "zh": "体积 (GB)", "ja": "サイズ (GB)" }, "cap": { "ko": "top-1 일치율", "en": "top-1 agreement", "zh": "top-1 一致率", "ja": "top-1 一致率" } },
+      "rows": [
+        { "label": "UD-IQ1_S", "value": 233.0, "display": "233.0", "cap": "82.8%", "color": "amber" },
+        { "label": "UD-IQ1_M", "value": 250.4, "display": "250.4", "cap": "87.1%", "color": "amber" },
+        { "label": "UD-IQ2_XXS", "value": 300.5, "display": "300.5", "cap": "90.5%", "color": "blue" },
+        { "label": "UD-Q3_K_XL", "value": 485.1, "display": "485.1", "cap": "96.5%", "color": "violet" },
+        { "label": "UD-Q4_K_XL", "value": 500.7, "display": "500.7", "cap": "98.2%", "color": "teal" },
+        { "label": "UD-Q8_K_XL", "value": 508.4, "display": "508.4", "cap": "98.5%", "color": "teal" }
+      ],
+      "scale": 560, "y0": 300, "step": 82,
+      "foot": { "ko": "UD-Q8_K_XL = 무손실 · 6개 대표 버전만 표시", "en": "UD-Q8_K_XL is lossless · six representative versions shown", "zh": "UD-Q8_K_XL 为无损 · 仅列 6 个代表版本", "ja": "UD-Q8_K_XL は無損失 · 代表 6 種のみ" }
+    },
+    {
+      "id": "ref03",
+      "type": "rows",
+      "title": { "ko": "Engram 테이블 크기와 RMSE", "en": "Engram table size and RMSE", "zh": "Engram 表体积与 RMSE", "ja": "Engram テーブルのサイズと RMSE" },
+      "sub": { "ko": "BF16 대비 RMSE · 1214 Engram 테이블", "en": "RMSE vs BF16 · 1214 Engram tables", "zh": "相对 BF16 的 RMSE · 1214 Engram 表", "ja": "BF16 比 RMSE · 1214 Engram 表" },
+      "columns": { "value": { "ko": "크기 (GB)", "en": "size (GB)", "zh": "体积 (GB)", "ja": "サイズ (GB)" }, "cap": { "ko": "RMSE", "en": "RMSE", "zh": "RMSE", "ja": "RMSE" } },
+      "rows": [
+        { "label": "IQ4_NL", "value": 110.6, "display": "110.6", "cap": "0.0762", "color": "amber" },
+        { "label": "Q6_K", "value": 161.3, "display": "161.3", "cap": "0.0172", "color": "blue" },
+        { "label": "MXFP8", "value": 202.8, "display": "202.8", "cap": "0 (lossless)", "color": "teal" },
+        { "label": "Q8_0", "value": 208.9, "display": "208.9", "cap": "0.0055", "color": "violet" },
+        { "label": "BF16", "value": 393.2, "display": "393.2", "cap": "0 (lossless)", "color": "teal" }
+      ],
+      "scale": 420, "y0": 330, "step": 94,
+      "foot": { "ko": "MXFP8는 Unsloth llama.cpp 분기 전용 · 메인라인 불가", "en": "MXFP8 needs Unsloth's llama.cpp fork · not mainline", "zh": "MXFP8 仅限 Unsloth 的 llama.cpp 分支 · 主线不可", "ja": "MXFP8 は Unsloth の llama.cpp フォーク専用 · メインライン不可" }
+    }
+  ]
+}
